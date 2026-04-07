@@ -1,7 +1,7 @@
 """
 非 FastAPI 项目集成示例 - 后台服务/脚本
 
-这个示例展示如何在 非FastAPI/非Flask 项目中使用 traceid-sdk：
+这个示例展示如何在 非FastAPI/非Flask 项目中使用 logtrace-sdk：
 - 纯 Python 脚本/服务
 - 后台任务处理
 - 批处理任务
@@ -23,9 +23,9 @@ import uuid
 from typing import Any
 
 # ====== SDK imports ======
-from traceid.logger import configure_logging, get_logger
-from traceid.telemetry import setup_telemetry, shutdown_telemetry
-from traceid.tracing import trace_method, trace_block, get_tracer, record_exception
+from logtrace.logger import configure_logging, get_logger
+from logtrace.telemetry import setup_telemetry, shutdown_telemetry
+from logtrace.tracing import trace_method, trace_block, get_tracer, record_exception
 
 # ====== 1️⃣ 初始化日志（ELK / ES 用） ======
 configure_logging(

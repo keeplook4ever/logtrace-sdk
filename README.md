@@ -1,4 +1,4 @@
-# traceid-sdk
+# logtrace-sdk
 
 一个轻量级的 Python 可观测性 SDK，专为 FastAPI、Flask 和其他 Python 应用设计，提供结构化日志、分布式追踪和请求 ID 传播功能。
 
@@ -20,20 +20,20 @@
 
 ```bash
 # 基础安装（不包含 FastAPI 依赖）
-pip install traceid-sdk
+pip install logtrace-sdk
 
 # 安装 FastAPI 支持（推荐）
-pip install traceid-sdk[fastapi]
+pip install logtrace-sdk[fastapi]
 
 # 安装 Sentry 支持（可选）
-pip install traceid-sdk[sentry]
+pip install logtrace-sdk[sentry]
 ```
 
 ### 从 PyPI 源安装
 
 ```bash
 pip install --extra-index-url https://pypi.org/simple \
-            traceid-sdk[fastapi]
+            logtrace-sdk[fastapi]
 ```
 
 ## 🚀 快速开始
@@ -43,7 +43,7 @@ pip install --extra-index-url https://pypi.org/simple \
 **1. 安装 SDK**
 
 ```bash
-pip install traceid-sdk[fastapi]
+pip install logtrace-sdk[fastapi]
 ```
 
 **2. 配置日志和 OpenTelemetry**
@@ -51,9 +51,9 @@ pip install traceid-sdk[fastapi]
 ```python
 from fastapi import FastAPI
 from fastapi.middleware import Middleware
-from traceid.logger import configure_logging, get_logger
-from traceid.telemetry import setup_telemetry
-from traceid.integrations.fastapi import instrument_fastapi, RequestContextMiddleware
+from logtrace.logger import configure_logging, get_logger
+from logtrace.telemetry import setup_telemetry
+from logtrace.integrations.fastapi import instrument_fastapi, RequestContextMiddleware
 import os
 
 # 初始化日志（输出 JSON 到 stdout）
@@ -96,9 +96,9 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 
 ```python
 from flask import Flask, request
-from traceid.logger import configure_logging, get_logger
-from traceid.telemetry import setup_telemetry, shutdown_telemetry
-from traceid.tracing import get_tracer
+from logtrace.logger import configure_logging, get_logger
+from logtrace.telemetry import setup_telemetry, shutdown_telemetry
+from logtrace.tracing import get_tracer
 import os
 
 # 初始化日志和 OpenTelemetry
@@ -146,9 +146,9 @@ if __name__ == "__main__":
 ### 非 Web 项目（后台服务/脚本）
 
 ```python
-from traceid.logger import configure_logging, get_logger
-from traceid.telemetry import setup_telemetry, shutdown_telemetry
-from traceid.tracing import get_tracer, trace_method
+from logtrace.logger import configure_logging, get_logger
+from logtrace.telemetry import setup_telemetry, shutdown_telemetry
+from logtrace.tracing import get_tracer, trace_method
 import os
 
 # 初始化日志和 OpenTelemetry
@@ -195,7 +195,7 @@ if __name__ == "__main__":
 #### 基础配置
 
 ```python
-from traceid.logger import configure_logging, get_logger
+from logtrace.logger import configure_logging, get_logger
 
 configure_logging(
     service_name="my-service",
@@ -231,7 +231,7 @@ configure_logging(
 ### 2. OpenTelemetry 配置
 
 ```python
-from traceid.telemetry import setup_telemetry
+from logtrace.telemetry import setup_telemetry
 
 setup_telemetry(
     service_name="my-service",
@@ -256,7 +256,7 @@ export OTEL_METRICS_ENABLED=false  # 禁用 metrics（如果不需要）
 ```python
 from fastapi import FastAPI
 from fastapi.middleware import Middleware
-from traceid.integrations.fastapi import RequestContextMiddleware, instrument_fastapi
+from logtrace.integrations.fastapi import RequestContextMiddleware, instrument_fastapi
 
 app = FastAPI(
     middleware=[
@@ -271,7 +271,7 @@ instrument_fastapi(app)  # 启用自动追踪
 
 ```python
 from fastapi import FastAPI
-from traceid.integrations.fastapi import RequestContextMiddleware, instrument_fastapi
+from logtrace.integrations.fastapi import RequestContextMiddleware, instrument_fastapi
 
 app = FastAPI()
 app.add_middleware(RequestContextMiddleware)
@@ -281,7 +281,7 @@ instrument_fastapi(app)
 ### 4. 使用装饰器追踪
 
 ```python
-from traceid.tracing import trace_method, trace_block
+from logtrace.tracing import trace_method, trace_block
 
 @trace_method(attributes={"layer": "service"})
 def fetch_user_data(user_id: int):

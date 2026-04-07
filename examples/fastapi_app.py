@@ -1,5 +1,5 @@
 """
-Minimal example app using traceid-sdk.
+Minimal example app using logtrace-sdk.
 
 Run:
 
@@ -22,10 +22,10 @@ import time
 import os
 
 # ====== SDK imports ======
-from traceid.logger import configure_logging, get_logger
-from traceid.telemetry import setup_telemetry
-from traceid.integrations.fastapi import instrument_fastapi, RequestContextMiddleware
-from traceid.tracing import trace_method, trace_block
+from logtrace.logger import configure_logging, get_logger
+from logtrace.telemetry import setup_telemetry
+from logtrace.integrations.fastapi import instrument_fastapi, RequestContextMiddleware
+from logtrace.tracing import trace_method, trace_block
 
 # ====== 1️⃣ 初始化日志（输出 JSON 到 stdout，由 OTEL Collector 收集） ======
 configure_logging(
@@ -66,7 +66,7 @@ def register_middlewares():
 
 # ====== 3️⃣ 创建 FastAPI App ======
 app = FastAPI(
-    title="traceid-sdk demo",
+    title="logtrace-sdk demo",
     middleware=register_middlewares(),  # 注册中间件
 )
 

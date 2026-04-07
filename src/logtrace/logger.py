@@ -10,13 +10,13 @@ This module provides ELK-optimized structured logging with:
 
 Usage:
     # Auto-configured via environment variables (default behavior)
-    # Set TRACEID_SERVICE_NAME, TRACEID_LOG_LEVEL, etc. to customize
-    from traceid.logger import get_logger
+    # Set LOGTRACE_SERVICE_NAME, LOGTRACE_LOG_LEVEL, etc. to customize
+    from logtrace.logger import get_logger
     logger = get_logger("my_module")
     logger.info("Hello", user_id=123)
 
     # Manual configuration (recommended for full control)
-    from traceid.logger import configure_logging, get_logger
+    from logtrace.logger import configure_logging, get_logger
     configure_logging(log_level="INFO", service_name="my-service")
     logger = get_logger("module")
     logger.info("Hello")
@@ -32,11 +32,11 @@ Usage:
     )
 
 Environment Variables (for auto-configuration):
-    TRACEID_AUTO_CONFIGURE: Enable auto-configuration (default: "true")
-    TRACEID_LOG_LEVEL: Log level (default: "INFO")
-    TRACEID_SERVICE_NAME: Service name for log context
-    TRACEID_ENVIRONMENT: Environment name (default: "production")
-    TRACEID_DEBUG_MODE: Enable debug mode for verbose SQLAlchemy logs (default: "false")
+    LOGTRACE_AUTO_CONFIGURE: Enable auto-configuration (default: "true")
+    LOGTRACE_LOG_LEVEL: Log level (default: "INFO")
+    LOGTRACE_SERVICE_NAME: Service name for log context
+    LOGTRACE_ENVIRONMENT: Environment name (default: "production")
+    LOGTRACE_DEBUG_MODE: Enable debug mode for verbose SQLAlchemy logs (default: "false")
 """
 
 from __future__ import annotations
@@ -759,19 +759,19 @@ def configure_logging(
 # Users can also call configure_logging() manually for full control.
 #
 # Environment variables:
-#   TRACEID_LOG_LEVEL: Log level (default: "INFO")
-#   TRACEID_SERVICE_NAME: Service name for log context
-#   TRACEID_ENVIRONMENT: Environment name (default: "production")
-#   TRACEID_DEBUG_MODE: Enable debug mode for verbose SQLAlchemy logs (default: "false")
-#   TRACEID_AUTO_CONFIGURE: Enable auto-configuration (default: "true")
+#   LOGTRACE_LOG_LEVEL: Log level (default: "INFO")
+#   LOGTRACE_SERVICE_NAME: Service name for log context
+#   LOGTRACE_ENVIRONMENT: Environment name (default: "production")
+#   LOGTRACE_DEBUG_MODE: Enable debug mode for verbose SQLAlchemy logs (default: "false")
+#   LOGTRACE_AUTO_CONFIGURE: Enable auto-configuration (default: "true")
 
-_auto_configure_enabled = os.getenv("TRACEID_AUTO_CONFIGURE", "true").lower() in ("true", "1", "yes")
+_auto_configure_enabled = os.getenv("LOGTRACE_AUTO_CONFIGURE", "true").lower() in ("true", "1", "yes")
 
 if _auto_configure_enabled:
-    log_level = os.getenv("TRACEID_LOG_LEVEL", "INFO")
-    service_name = os.getenv("TRACEID_SERVICE_NAME")
-    environment = os.getenv("TRACEID_ENVIRONMENT", "prod")
-    debug_mode = os.getenv("TRACEID_DEBUG_MODE", "false").lower() in ("true", "1", "yes")
+    log_level = os.getenv("LOGTRACE_LOG_LEVEL", "INFO")
+    service_name = os.getenv("LOGTRACE_SERVICE_NAME")
+    environment = os.getenv("LOGTRACE_ENVIRONMENT", "prod")
+    debug_mode = os.getenv("LOGTRACE_DEBUG_MODE", "false").lower() in ("true", "1", "yes")
 
     configure_logging(
         log_level=log_level,

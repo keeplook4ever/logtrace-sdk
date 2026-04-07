@@ -1,7 +1,7 @@
 """
 Flask 应用集成示例
 
-这个示例展示如何在 Flask 项目中使用 traceid-sdk：
+这个示例展示如何在 Flask 项目中使用 logtrace-sdk：
 - Flask 应用
 - 手动创建请求 span（Flask 没有自动 instrumentation）
 - 使用装饰器和上下文管理器
@@ -32,9 +32,9 @@ from functools import wraps
 from flask import Flask, request, jsonify
 
 # ====== SDK imports ======
-from traceid.logger import configure_logging, get_logger
-from traceid.telemetry import setup_telemetry, shutdown_telemetry
-from traceid.tracing import trace_method, trace_block, get_tracer, add_span_attributes, record_exception
+from logtrace.logger import configure_logging, get_logger
+from logtrace.telemetry import setup_telemetry, shutdown_telemetry
+from logtrace.tracing import trace_method, trace_block, get_tracer, add_span_attributes, record_exception
 
 # ====== 1️⃣ 初始化日志（ELK / ES 用） ======
 configure_logging(

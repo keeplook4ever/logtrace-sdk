@@ -19,7 +19,7 @@ from typing import Any
 from opentelemetry import trace
 from opentelemetry.trace import Span, Status, StatusCode
 
-DEFAULT_TRACER_NAME = os.getenv("OTEL_TRACER_NAME", "traceid")
+DEFAULT_TRACER_NAME = os.getenv("OTEL_TRACER_NAME", "logtrace")
 
 SENSITIVE_KEYWORDS = {
     "token",

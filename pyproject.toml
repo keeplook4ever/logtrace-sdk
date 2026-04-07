@@ -3,9 +3,9 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "traceid-sdk"
+name = "logtrace-sdk"
 version = "0.1.9"
-description = "Structured logging + OpenTelemetry helpers (trace_id/request_id correlation)."
+description = "Structured logging & distributed tracing SDK for FastAPI/Flask — request ID propagation, OpenTelemetry integration, sensitive data masking."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -40,4 +40,4 @@ sentry = ["sentry-sdk>=1.40,<3"]
 dev = ["pytest>=8,<9", "ruff>=0.6,<1", "mypy>=1.10,<2"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/traceid"]
+packages = ["src/logtrace"]

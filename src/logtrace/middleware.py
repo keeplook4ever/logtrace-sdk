@@ -1,5 +1,5 @@
 """
-Request context middleware for traceid-sdk.
+Request context middleware for logtrace-sdk.
 
 Provides request context management:
 - Extract or generate trace_id and span_id
@@ -10,7 +10,7 @@ Provides request context management:
 
 Usage:
     from fastapi import FastAPI
-    from traceid.middleware import setup_request_context_middleware
+    from logtrace.middleware import setup_request_context_middleware
     
     app = FastAPI()
     setup_request_context_middleware(app)
@@ -99,15 +99,15 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         custom_context_extractor: Optional function to extract extra context from request.
             This function should accept a Request object and return a dict of context fields.
             Example: lambda req: {"user_email": get_current_user_email()} if user else {}
-        enable_opentelemetry: Enable OpenTelemetry integration (default: from TRACEID_ENABLE_OTEL env var or True)
-        enable_sentry: Enable Sentry integration (default: from TRACEID_ENABLE_SENTRY env var or False)
+        enable_opentelemetry: Enable OpenTelemetry integration (default: from LOGTRACE_ENABLE_OTEL env var or True)
+        enable_sentry: Enable Sentry integration (default: from LOGTRACE_ENABLE_SENTRY env var or False)
         response_request_id_header: Response header name for request_id (default: "X-Request-ID")
         """
         if not _FASTAPI_AVAILABLE:
             raise ImportError(
                 "RequestContextMiddleware requires fastapi and starlette. "
                 "Install via: pip install fastapi "
-                "or (recommended) pip install 'traceid-sdk[fastapi]'"
+                "or (recommended) pip install 'logtrace-sdk[fastapi]'"
             )
 
         super().__init__(app)
@@ -122,11 +122,11 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
 
         # Determine OpenTelemetry and Sentry enablement
         if enable_opentelemetry is None:
-            enable_opentelemetry = os.getenv("TRACEID_ENABLE_OTEL", "true").lower() in ("true", "1", "yes")
+            enable_opentelemetry = os.getenv("LOGTRACE_ENABLE_OTEL", "true").lower() in ("true", "1", "yes")
         self.enable_opentelemetry = enable_opentelemetry
 
         if enable_sentry is None:
-            enable_sentry = os.getenv("TRACEID_ENABLE_SENTRY", "false").lower() in ("true", "1", "yes")
+            enable_sentry = os.getenv("LOGTRACE_ENABLE_SENTRY", "false").lower() in ("true", "1", "yes")
         self.enable_sentry = enable_sentry
 
         self.response_request_id_header = response_request_id_header
@@ -179,7 +179,7 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
             try:
                 from opentelemetry import trace
 
-                from traceid.tracing import add_span_attributes
+                from logtrace.tracing import add_span_attributes
 
                 current_span = trace.get_current_span()
                 add_span_attributes(
@@ -239,7 +239,7 @@ def setup_request_context_middleware(
     response_request_id_header: str = "X-Request-ID",
 ) -> None:
     """
-    One-liner to attach traceid request-context middleware to a FastAPI/Starlette app.
+    One-liner to attach logtrace request-context middleware to a FastAPI/Starlette app.
 
     Args:
         app: FastAPI or Starlette app instance
@@ -247,13 +247,13 @@ def setup_request_context_middleware(
         custom_context_extractor: Optional function to extract extra context from request.
             This function should accept a Request object and return a dict of context fields.
             Example: lambda req: {"opt_user_email": get_current_user_email()} if user else {}
-        enable_opentelemetry: If None, read TRACEID_ENABLE_OTEL env var (default: True)
-        enable_sentry: If None, read TRACEID_ENABLE_SENTRY env var (default: False)
+        enable_opentelemetry: If None, read LOGTRACE_ENABLE_OTEL env var (default: True)
+        enable_sentry: If None, read LOGTRACE_ENABLE_SENTRY env var (default: False)
         response_request_id_header: Response header name for request_id (default: "X-Request-ID")
 
     Example:
         from fastapi import FastAPI
-        from traceid.middleware import setup_request_context_middleware
+        from logtrace.middleware import setup_request_context_middleware
 
         app = FastAPI()
         
@@ -271,14 +271,14 @@ def setup_request_context_middleware(
         raise ImportError(
             "setup_request_context_middleware requires fastapi and starlette. "
             "Install via: pip install fastapi "
-            "or (recommended) pip install 'traceid-sdk[fastapi]'"
+            "or (recommended) pip install 'logtrace-sdk[fastapi]'"
         )
 
     # Determine OpenTelemetry and Sentry enablement
     if enable_opentelemetry is None:
-        enable_opentelemetry = os.getenv("TRACEID_ENABLE_OTEL", "true").lower() in ("true", "1", "yes")
+        enable_opentelemetry = os.getenv("LOGTRACE_ENABLE_OTEL", "true").lower() in ("true", "1", "yes")
     if enable_sentry is None:
-        enable_sentry = os.getenv("TRACEID_ENABLE_SENTRY", "false").lower() in ("true", "1", "yes")
+        enable_sentry = os.getenv("LOGTRACE_ENABLE_SENTRY", "false").lower() in ("true", "1", "yes")
 
     app.add_middleware(
         RequestContextMiddleware,

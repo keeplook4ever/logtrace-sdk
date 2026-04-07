@@ -270,14 +270,14 @@ curl http://localhost:8000/user/456
 3. **创建 Data View**（如果还没有）：
    - 点击左侧菜单 **Management** → **Data Views**
    - 点击 **Create data view**
-   - 输入名称：`traceid-logs*`
-   - 输入 Index pattern：`traceid-logs*`
+   - 输入名称：`logtrace-logs*`
+   - 输入 Index pattern：`logtrace-logs*`
    - 选择 Time field：`@timestamp`
    - 点击 **Create data view**
 
 4. **查看日志**：
    - 点击左侧菜单 **Discover**
-   - 选择 `traceid-logs*` data view
+   - 选择 `logtrace-logs*` data view
    - 应该能看到所有日志
 
 5. **过滤日志**：

@@ -1,21 +1,21 @@
 """
-FastAPI integration for traceid-sdk.
+FastAPI integration for logtrace-sdk.
 
 This module intentionally contains ALL FastAPI-specific integrations:
 - OpenTelemetry automatic instrumentation for FastAPI (FastAPIInstrumentor)
 - Request context middleware wiring helper
 
 Design:
-- Importing traceid core must NOT require fastapi.
+- Importing logtrace core must NOT require fastapi.
 - This module may require fastapi and opentelemetry-instrumentation-fastapi.
 - All imports are lazy where possible, with clear error messages.
 
 Recommended business usage:
 
     from fastapi import FastAPI
-    from traceid.logger import configure_logging
-    from traceid.telemetry import setup_telemetry
-    from traceid.integrations.fastapi import instrument_fastapi, setup_request_context_middleware
+    from logtrace.logger import configure_logging
+    from logtrace.telemetry import setup_telemetry
+    from logtrace.integrations.fastapi import instrument_fastapi, setup_request_context_middleware
 
     configure_logging(service_name="my-svc", enable_opentelemetry=True)
     setup_telemetry(service_name="my-svc", otlp_endpoint="http://otel-collector:4317")
@@ -50,7 +50,7 @@ def _require_fastapi() -> Any:
         raise ModuleNotFoundError(
             "FastAPI integration requires fastapi. "
             "Install via: pip install fastapi "
-            "or (recommended) pip install 'traceid-sdk[fastapi]'"
+            "or (recommended) pip install 'logtrace-sdk[fastapi]'"
         ) from e
 
 
@@ -64,7 +64,7 @@ def _require_fastapi_instrumentor():
             "FastAPI OpenTelemetry instrumentation requires "
             "opentelemetry-instrumentation-fastapi. "
             "Install via: pip install opentelemetry-instrumentation-fastapi "
-            "or (recommended) pip install 'traceid-sdk[fastapi]'"
+            "or (recommended) pip install 'logtrace-sdk[fastapi]'"
         ) from e
 
 
@@ -103,17 +103,17 @@ def setup_request_context_middleware(
     response_request_id_header: str = "X-Request-ID",
 ) -> None:
     """
-    One-liner to attach traceid request-context middleware to a FastAPI app.
+    One-liner to attach logtrace request-context middleware to a FastAPI app.
 
-    This is a thin wrapper over traceid.middleware.setup_request_context_middleware
+    This is a thin wrapper over logtrace.middleware.setup_request_context_middleware
     and exists here for discoverability in FastAPI integration module.
 
     Args:
         app: FastAPI app instance
         logger_factory: Optional function returning a logger (structlog logger)
         custom_context_extractor: Optional function to extract extra context from request
-        enable_opentelemetry: If None, read TRACEID_ENABLE_OTEL (default True)
-        enable_sentry: If None, read TRACEID_ENABLE_SENTRY (default False)
+        enable_opentelemetry: If None, read LOGTRACE_ENABLE_OTEL (default True)
+        enable_sentry: If None, read LOGTRACE_ENABLE_SENTRY (default False)
         response_request_id_header: response header for request_id
     """
     FastAPICls = _require_fastapi()

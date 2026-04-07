@@ -1,6 +1,6 @@
 # 部署说明
 
-本目录包含用于部署和测试 traceid-sdk 示例应用的 Docker 配置。
+本目录包含用于部署和测试 logtrace-sdk 示例应用的 Docker 配置。
 
 ## 文件说明
 
@@ -110,8 +110,8 @@ curl http://localhost:5000/user/123
 **应用端配置**（用户只需要配置这些）：
 
 ```python
-from traceid.logger import configure_logging
-from traceid.telemetry import setup_telemetry
+from logtrace.logger import configure_logging
+from logtrace.telemetry import setup_telemetry
 
 # 1. 配置日志（输出 JSON 到 stdout）
 configure_logging(
@@ -149,7 +149,7 @@ curl http://localhost:8000/user/123
 
 3. **在 Kibana 中查看日志**：
    - 访问 http://localhost:5601
-   - 创建 Data View：`traceid-logs*`
+   - 创建 Data View：`logtrace-logs*`
    - 在 Discover 中查看日志
 
 #### 使用 Kibana 查看日志
@@ -158,12 +158,12 @@ curl http://localhost:8000/user/123
 2. **首次使用需要创建索引模式**：
    - 进入 Management → Stack Management → Index Patterns
    - 点击 "Create index pattern"
-   - 输入索引名称：`traceid-logs*`
+   - 输入索引名称：`logtrace-logs*`
    - 选择时间字段：`timestamp` 或 `@timestamp`
    - 点击 "Create index pattern"
 3. **查看日志**：
    - 进入 Discover 页面
-   - 选择 `traceid-logs*` 索引模式
+   - 选择 `logtrace-logs*` 索引模式
    - 可以按 `service`、`request_id`、`trace_id` 等字段过滤和搜索
 4. **通过 trace_id 关联日志和追踪**：
    - 在 Kibana 中找到日志的 `trace_id`
@@ -176,14 +176,14 @@ curl http://localhost:8000/user/123
 curl http://localhost:9200/_cat/indices
 
 # 查询日志（最近 10 条）
-curl -X GET "http://localhost:9200/traceid-logs/_search?pretty" -H 'Content-Type: application/json' -d'
+curl -X GET "http://localhost:9200/logtrace-logs/_search?pretty" -H 'Content-Type: application/json' -d'
 {
   "size": 10,
   "sort": [{"timestamp": {"order": "desc"}}]
 }'
 
 # 按服务名称查询
-curl -X GET "http://localhost:9200/traceid-logs/_search?pretty" -H 'Content-Type: application/json' -d'
+curl -X GET "http://localhost:9200/logtrace-logs/_search?pretty" -H 'Content-Type: application/json' -d'
 {
   "query": {
     "term": {"service": "demo-fastapi"}
@@ -191,7 +191,7 @@ curl -X GET "http://localhost:9200/traceid-logs/_search?pretty" -H 'Content-Type
 }'
 
 # 按 trace_id 查询
-curl -X GET "http://localhost:9200/traceid-logs/_search?pretty" -H 'Content-Type: application/json' -d'
+curl -X GET "http://localhost:9200/logtrace-logs/_search?pretty" -H 'Content-Type: application/json' -d'
 {
   "query": {
     "term": {"trace_id": "your-trace-id-here"}
@@ -208,19 +208,19 @@ curl -X GET "http://localhost:9200/traceid-logs/_search?pretty" -H 'Content-Type
 docker build -f deploy/Dockerfile \
   --build-arg EXAMPLE_TYPE=fastapi \
   --build-arg RUN_COMMAND='uvicorn examples.fastapi_app:app --host 0.0.0.0 --port 8000' \
-  -t traceid-fastapi-demo .
+  -t logtrace-fastapi-demo .
 
 # 构建 Flask 示例
 docker build -f deploy/Dockerfile \
   --build-arg EXAMPLE_TYPE=flask \
   --build-arg RUN_COMMAND='python examples/flask_app.py' \
-  -t traceid-flask-demo .
+  -t logtrace-flask-demo .
 
 # 构建非 FastAPI 服务
 docker build -f deploy/Dockerfile \
   --build-arg EXAMPLE_TYPE=none \
   --build-arg RUN_COMMAND='python examples/non_fastapi_service.py' \
-  -t traceid-backend-demo .
+  -t logtrace-backend-demo .
 ```
 
 ## 环境变量
@@ -228,11 +228,11 @@ docker build -f deploy/Dockerfile \
 所有示例应用支持以下环境变量：
 
 - `OTLP_ENDPOINT` - OpenTelemetry 导出端点（默认: `http://otel-collector:4317`）
-- `TRACEID_ENABLE_OTEL` - 启用 OpenTelemetry（默认: `true`）
-- `TRACEID_ENABLE_SENTRY` - 启用 Sentry（默认: `false`）
-- `TRACEID_SERVICE_NAME` - 服务名称
-- `TRACEID_ENVIRONMENT` - 环境名称（默认: `production`）
-- `TRACEID_LOG_LEVEL` - 日志级别（默认: `INFO`）
+- `LOGTRACE_ENABLE_OTEL` - 启用 OpenTelemetry（默认: `true`）
+- `LOGTRACE_ENABLE_SENTRY` - 启用 Sentry（默认: `false`）
+- `LOGTRACE_SERVICE_NAME` - 服务名称
+- `LOGTRACE_ENVIRONMENT` - 环境名称（默认: `production`）
+- `LOGTRACE_LOG_LEVEL` - 日志级别（默认: `INFO`）
 
 ## 架构说明
 
