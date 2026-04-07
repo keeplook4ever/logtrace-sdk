@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "traceid-sdk"
+version = "0.1.9"
+description = "Structured logging + OpenTelemetry helpers (trace_id/request_id correlation)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ning Liu" }]
+
+dependencies = [
+  "structlog>=25.5.0,<26",
+
+  # ✅ 你验证过可用的 OTel core
+  "opentelemetry-api==1.39.1",
+  "opentelemetry-sdk==1.39.1",
+
+  # ✅ 你验证过可用的 OTLP exporter/proto（注意这套是 1.15.0）
+  "opentelemetry-exporter-otlp-proto-grpc==1.15.0",
+  "opentelemetry-proto==1.15.0",
+]
+
+[project.optional-dependencies]
+fastapi = [
+  "fastapi>=0.110,<1",
+  "uvicorn>=0.27,<1",
+
+  # ✅ 你验证过可用的 instrumentation 0.60b1 线
+  "opentelemetry-instrumentation==0.60b1",
+  "opentelemetry-instrumentation-asgi==0.60b1",
+  "opentelemetry-instrumentation-fastapi==0.60b1",
+  "opentelemetry-semantic-conventions==0.60b1",
+  "opentelemetry-util-http==0.60b1",
+]
+
+sentry = ["sentry-sdk>=1.40,<3"]
+dev = ["pytest>=8,<9", "ruff>=0.6,<1", "mypy>=1.10,<2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/traceid"]

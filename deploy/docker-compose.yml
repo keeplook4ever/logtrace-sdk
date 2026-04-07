@@ -1,0 +1,137 @@
+services:
+  jaeger:
+    image: jaegertracing/all-in-one:1.52
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "16686:16686"   # Jaeger UI
+      - "4317:4317"     # OTLP gRPC (Jaeger)
+      - "4318:4318"     # OTLP HTTP (Jaeger, optional)
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:16686"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - ELASTICSEARCH_PASSWORD=
+      - xpack.security.enabled=false
+    ports:
+      - "5601:5601"
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5601/api/status || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.143.1
+    command: ["--config=/etc/otel-collector/config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector/config.yaml:ro
+      # 挂载 Docker 日志目录，用于收集容器日志
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      jaeger:
+        condition: service_healthy
+      elasticsearch:
+        condition: service_healthy
+    ports:
+      - "4319:4317"  # host -> collector grpc (optional)
+      - "4320:4318"  # host -> collector http (optional)
+
+  # FastAPI 示例应用
+  fastapi-demo:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        EXAMPLE_TYPE: fastapi
+    environment:
+      - OTLP_ENDPOINT=http://otel-collector:4317
+      - TRACEID_ENABLE_OTEL=true
+      - TRACEID_ENABLE_SENTRY=false
+      - TRACEID_SERVICE_NAME=demo-fastapi
+      - TRACEID_ENVIRONMENT=development
+      # 正式使用时不需要 ENABLE_ES_LOGGING，日志通过 OTEL Collector 收集
+    command: ["uvicorn", "examples.fastapi_app:app", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      - otel-collector
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8000/hello"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # Flask 示例应用
+  flask-demo:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        EXAMPLE_TYPE: flask
+    environment:
+      - OTLP_ENDPOINT=http://otel-collector:4317
+      - TRACEID_ENABLE_OTEL=true
+      - TRACEID_ENABLE_SENTRY=false
+      - TRACEID_SERVICE_NAME=demo-flask
+      - TRACEID_ENVIRONMENT=development
+      # 正式使用时不需要 ENABLE_ES_LOGGING，日志通过 OTEL Collector 收集
+    command: ["python", "examples/flask_app.py"]
+    depends_on:
+      - otel-collector
+    ports:
+      - "5001:5000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  # 非 FastAPI 后台服务示例
+  non-fastapi-demo:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        EXAMPLE_TYPE: none
+    environment:
+      - OTLP_ENDPOINT=http://otel-collector:4317
+      - TRACEID_ENABLE_OTEL=true
+      - TRACEID_ENABLE_SENTRY=false
+      - TRACEID_SERVICE_NAME=demo-backend-service
+      - TRACEID_ENVIRONMENT=development
+    command: ["python", "examples/non_fastapi_service.py"]
+    depends_on:
+      - otel-collector
+    # 后台服务不需要暴露端口
+
+volumes:
+  elasticsearch-data:

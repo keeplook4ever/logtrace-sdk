@@ -1,0 +1,96 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+  # 收集容器日志（从 Docker 日志文件）
+  # Docker 默认使用 json-file logging driver，日志保存在 /var/lib/docker/containers/
+  filelog:
+    include:
+      #- /var/lib/docker/containers/*/*-json.log
+      - /tmp/app.log
+    exclude:
+      - /var/lib/docker/containers/*/*-json.log.gz
+    start_at: end
+    include_file_path: true
+    include_file_name_resolved: true
+    operators:
+      # 解析 Docker JSON 日志格式
+      # Docker json-file driver 格式：{"log":"...", "stream":"stdout", "time":"..."}
+      - type: json_parser
+        id: parser-docker-json
+        output: extract_app_log
+        timestamp:
+          parse_from: attributes.time
+          layout: '%Y-%m-%dT%H:%M:%S.%fZ'
+      # 提取应用日志内容到 message 字段
+      - type: add
+        id: extract_app_log
+        field: attributes.message
+        value: "{{ $attributes.log }}"
+      # 尝试解析应用日志为 JSON（如果应用输出 JSON 格式）
+      - type: json_parser
+        id: parse_app_json
+        parse_from: attributes.message
+        output: add_timestamp
+      # 添加 @timestamp 字段
+      - type: add
+        id: add_timestamp
+        field: attributes["@timestamp"]
+        value: "{{ $attributes.time }}"
+
+processors:
+  batch:
+    timeout: 10s
+    send_batch_size: 1024
+
+  resource:
+    attributes:
+      - key: cluster
+        value: local
+        action: upsert
+
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+
+  # 处理日志，添加索引名称
+  attributes:
+    actions:
+      - key: index
+        value: traceid-logs
+        action: insert
+
+exporters:
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+  # Elasticsearch 导出器（用于日志）
+  elasticsearch:
+    endpoints:
+      - http://elasticsearch:9200
+    logs_index: traceid-logs
+    flush:
+      interval: 10s
+      bytes: 10485760  # 10MB
+
+  debug:
+    verbosity: normal
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlp/jaeger, debug]
+    
+    # 日志管道：从容器日志文件收集日志并发送到 ES
+    logs:
+      receivers: [filelog, otlp]  # filelog 收集容器日志，otlp 接收应用直接发送的日志
+      processors: [memory_limiter, resource, attributes, batch]
+      exporters: [elasticsearch, debug]
